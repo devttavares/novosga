@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGA - Integração e-SUS PEC</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 15px 30px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        .panel {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        /* Painel de Controle */
+        .config-section {
+            margin-bottom: 30px;
+        }
+
+        .config-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        /* Lista de Pacientes */
+        .patients-list {
+            margin-top: 20px;
+        }
+
+        .patient-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .patient-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .patient-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .priority-normal { border-left-color: #48bb78; }
+        .priority-priority { border-left-color: #ed8936; }
+        .priority-emergency { border-left-color: #f56565; }
+
+        /* Painel TV */
+        .tv-preview {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 40px;
+            min-height: 400px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tv-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .tv-header h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .tv-current {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .tv-current .senhas {
+            font-size: 80px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .tv-current .nome {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .tv-current .consultorio {
+            font-size: 28px;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 30px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        .tv-next {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .tv-next-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+
+        .tv-next-item .senha {
+            font-size: 32px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .tv-next-item .nome {
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        /* Editor do Painel TV */
+        .tv-editor {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-connected {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-disconnected {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 SGA - Sistema de Gerenciamento de Fila</h1>
+            <p style="color: #666; margin-top: 5px;">Integração com e-SUS PEC</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showPanel('config')">⚙️ Configuração</button>
+            <button class="tab-btn" onclick="showPanel('chamada')">📢 Chamar Paciente</button>
+            <button class="tab-btn" onclick="showPanel('tv')">📺 Painel TV</button>
+            <button class="tab-btn" onclick="showPanel('unidades')">🏢 Unidades</button>
+        </div>
+
+        <!-- Painel de Configuração -->
+        <div id="config" class="panel active">
+            <div class="config-section">
+                <h2>🔗 Configuração da Integração e-SUS PEC</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>URL da API e-SUS PEC</label>
+                        <input type="url" id="pecUrl" placeholder="https://esus.localhost/api" value="https://esus.saude.gov.br/api">
+                    </div>
+                    <div class="form-group">
+                        <label>Token de Acesso</label>
+                        <input type="password" id="pecToken" placeholder="Seu token de acesso">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>CNS do Profissional</label>
+                    <input type="text" id="profissionalCns" placeholder="CNS do profissional responsável">
+                </div>
+                <button class="btn btn-success" onclick="testConnection()">🔌 Testar Conexão</button>
+                <span id="connectionStatus" class="status-badge status-disconnected" style="margin-left: 10px;">Desconectado</span>
+            </div>
+
+            <div class="config-section">
+                <h2>🏢 Selecionar Unidade de Saúde</h2>
+                <div class="form-group">
+                    <label>Unidade de Saúde</label>
+                    <select id="unidadeSelect" onchange="loadPatients()">
+                        <option value="">Selecione uma unidade...</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel de Chamada -->
+        <div id="chamada" class="panel">
+            <div class="config-section">
+                <h2>👥 Pacientes na Fila de Espera</h2>
+                <button class="btn" onclick="loadPatients()">🔄 Atualizar Lista</button>
+                
+                <div class="patients-list" id="patientsList">
+                    <p style="color: #666; text-align: center; padding: 40px;">
+                        Selecione uma unidade para carregar os pacientes
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel TV -->
+        <div id="tv" class="panel">
+            <div class="config-section">
+                <h2>📺 Visualização do Painel TV</h2>
+                <button class="btn" onclick="openTVDashboard()">🖥️ Abrir em Tela Cheia</button>
+                
+                <div class="tv-preview" id="tvPreview">
+                    <div class="tv-header">
+                        <h2 id="tvUnidadeNome">Unidade de Saúde</h2>
+                        <p id="tvDataHora"></p>
+                    </div>
+                    
+                    <div class="tv-current" id="tvCurrent">
+                        <div class="senhas" id="tvSenhaAtual">---</div>
+                        <div class="nome" id="tvNomeAtual">Aguardando chamada...</div>
+                        <div class="consultorio" id="tvConsultorio">Sala ---</div>
+                    </div>
+                    
+                    <div class="tv-next" id="tvNext">
+                        <div class="tv-next-item">
+                            <div class="senha">---</div>
+                            <div class="nome">Aguardando</div>
+                        </div>
+                        <div class="tv-next-item">
+                            <div class="senha">---</div>
+                            <div class="nome">Aguardando</div>
+                        </div>
+                        <div class="tv-next-item">
+                            <div class="senha">---</div>
+                            <div class="nome">Aguardando</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tv-editor">
+                    <h3>🎨 Personalizar Painel TV</h3>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>Nome da Unidade no Painel</label>
+                            <input type="text" id="tvUnidadeInput" placeholder="Nome que aparecerá no painel">
+                        </div>
+                        <div class="form-group">
+                            <label>Cor de Fundo</label>
+                            <input type="color" id="tvCorFundo" value="#1a1a2e" style="height: 50px;">
+                        </div>
+                    </div>
+                    <button class="btn" onclick="saveTVConfig()">💾 Salvar Configurações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel de Unidades -->
+        <div id="unidades" class="panel">
+            <div class="config-section">
+                <h2>🏢 Gerenciar Unidades de Saúde</h2>
+                <button class="btn btn-success" onclick="addUnidade()">➕ Nova Unidade</button>
+                
+                <div id="unidadesList" style="margin-top: 20px;">
+                    <!-- Lista de unidades será carregada aqui -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados simulados (em produção, viriam do e-SUS PEC)
+        let unidades = JSON.parse(localStorage.getItem('sga_unidades')) || [
+            { id: 1, nome: 'UBS Centro', endereco: 'Rua Principal, 123' },
+            { id: 2, nome: 'UBS Jardim das Flores', endereco: 'Av. das Flores, 456' },
+            { id: 3, nome: 'UBS Vila Nova', endereco: 'Rua Nova, 789' }
+        ];
+
+        let pacientesFila = [];
+        let configuracaoTV = JSON.parse(localStorage.getItem('sga_tv_config')) || {
+            unidadeNome: 'Unidade de Saúde',
+            corFundo: '#1a1a2e'
+        };
+
+        let pacienteAtual = null;
+        let filaChamadas = [];
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUnidades();
+            updateTVDisplay();
+            startClock();
+        });
+
+        function showPanel(panelId) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(panelId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (panelId === 'chamada') loadPatients();
+            if (panelId === 'tv') updateTVDisplay();
+        }
+
+        function loadUnidades() {
+            const select = document.getElementById('unidadeSelect');
+            const lista = document.getElementById('unidadesList');
+            
+            select.innerHTML = '<option value="">Selecione uma unidade...</option>';
+            lista.innerHTML = '';
+
+            unidades.forEach(unidade => {
+                select.innerHTML += `<option value="${unidade.id}">${unidade.nome}</option>`;
+                lista.innerHTML += `
+                    <div class="patient-card">
+                        <div class="patient-info">
+                            <h3>${unidade.nome}</h3>
+                            <p>${unidade.endereco}</p>
+                        </div>
+                        <div>
+                            <button class="btn" onclick="selectUnidade(${unidade.id})">Selecionar</button>
+                            <button class="btn btn-danger" onclick="deleteUnidade(${unidade.id})" style="margin-left: 10px;">Excluir</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            localStorage.setItem('sga_unidades', JSON.stringify(unidades));
+        }
+
+        function addUnidade() {
+            const nome = prompt('Nome da Unidade:');
+            if (!nome) return;
+            
+            const endereco = prompt('Endereço:');
+            
+            unidades.push({
+                id: Date.now(),
+                nome: nome,
+                endereco: endereco || ''
+            });
+            
+            loadUnidades();
+        }
+
+        function deleteUnidade(id) {
+            if (confirm('Tem certeza que deseja excluir esta unidade?')) {
+                unidades = unidades.filter(u => u.id !== id);
+                loadUnidades();
+            }
+        }
+
+        function selectUnidade(id) {
+            document.getElementById('unidadeSelect').value = id;
+            showPanel('chamada');
+        }
+
+        async function testConnection() {
+            const status = document.getElementById('connectionStatus');
+            status.className = 'status-badge status-disconnected';
+            status.textContent = 'Testando...';
+
+            // Simulação de teste de conexão
+            setTimeout(() => {
+                status.className = 'status-badge status-connected';
+                status.textContent = 'Conectado';
+                alert('✅ Conexão com e-SUS PEC estabelecida com sucesso!');
+            }, 1500);
+        }
+
+        async function loadPatients() {
+            const unidadeId = document.getElementById('unidadeSelect').value;
+            const lista = document.getElementById('patientsList');
+
+            if (!unidadeId) {
+                lista.innerHTML = '<p style="color: #666; text-align: center; padding: 40px;">Selecione uma unidade</p>';
+                return;
+            }
+
+            lista.innerHTML = '<p style="text-align: center; padding: 20px;">🔄 Carregando pacientes do e-SUS PEC...</p>';
+
+            // Simulação de busca no e-SUS PEC
+            setTimeout(() => {
+                // Em produção: fetch(`${pecUrl}/fila/${unidadeId}`)
+                pacientesFila = [
+                    { id: 1, nome: 'Maria Silva Santos', cns: '123456789012345', prioridade: 'normal', dataChegada: '08:30' },
+                    { id: 2, nome: 'João Pedro Oliveira', cns: '234567890123456', prioridade: 'priority', dataChegada: '08:45' },
+                    { id: 3, nome: 'Ana Costa Pereira', cns: '345678901234567', prioridade: 'emergency', dataChegada: '09:00' },
+                    { id: 4, nome: 'Carlos Eduardo Lima', cns: '456789012345678', prioridade: 'normal', dataChegada: '09:15' },
+                    { id: 5, nome: 'Francisca Alves Souza', cns: '567890123456789', prioridade: 'priority', dataChegada: '09:30' }
+                ];
+
+                renderPatients();
+            }, 1000);
+        }
+
+        function renderPatients() {
+            const lista = document.getElementById('patientsList');
+            
+            if (pacientesFila.length === 0) {
+                lista.innerHTML = '<p style="color: #666; text-align: center; padding: 40px;">Nenhum paciente na fila</p>';
+                return;
+            }
+
+            lista.innerHTML = pacientesFila.map(p => `
+                <div class="patient-card priority-${p.prioridade}">
+                    <div class="patient-info">
+                        <h3>${p.nome}</h3>
+                        <p>CNS: ${p.cns} • Chegada: ${p.dataChegada}</p>
+                        <p>Prioridade: ${getPrioridadeLabel(p.prioridade)}</p>
+                    </div>
+                    <button class="btn btn-success" onclick="chamarPaciente(${p.id})">📢 Chamar</button>
+                </div>
+            `).join('');
+        }
+
+        function getPrioridadeLabel(prioridade) {
+            const labels = {
+                'normal': '🟢 Normal',
+                'priority': '🟠 Prioritário',
+                'emergency': '🔴 Emergência'
+            };
+            return labels[prioridade] || prioridade;
+        }
+
+        function chamarPaciente(id) {
+            const paciente = pacientesFila.find(p => p.id === id);
+            if (!paciente) return;
+
+            const consultorio = prompt(`Qual consultório/sala para ${paciente.nome}?`, 'Consultório 1');
+            if (!consultorio) return;
+
+            pacienteAtual = { ...paciente, consultorio };
+            filaChamadas.unshift(pacienteAtual);
+            
+            // Manter apenas últimas 5 chamadas
+            if (filaChamadas.length > 5) filaChamadas.pop();
+
+            // Remover da fila
+            pacientesFila = pacientesFila.filter(p => p.id !== id);
+            renderPatients();
+
+            // Atualizar painel TV
+            updateTVDisplay();
+
+            // Anunciar por voz
+            announcePatient(paciente.nome, consultorio);
+
+            alert(`✅ Paciente ${paciente.nome} chamado para ${consultorio}!`);
+        }
+
+        function announcePatient(nome, consultorio) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(
+                    `Atenção: ${nome}, dirigir-se ao ${consultorio}`
+                );
+                utterance.lang = 'pt-BR';
+                utterance.rate = 0.9;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function updateTVDisplay() {
+            const unidade = unidades.find(u => u.id == document.getElementById('unidadeSelect').value);
+            
+            document.getElementById('tvUnidadeNome').textContent = 
+                configuracaoTV.unidadeNome || (unidade ? unidade.nome : 'Unidade de Saúde');
+            
+            document.getElementById('tvDataHora').textContent = new Date().toLocaleString('pt-BR');
+
+            if (pacienteAtual) {
+                document.getElementById('tvSenhaAtual').textContent = 
+                    `SENHA ${String(filaChamadas.indexOf(pacienteAtual) + 1).padStart(2, '0')}`;
+                document.getElementById('tvNomeAtual').textContent = pacienteAtual.nome;
+                document.getElementById('tvConsultorio').textContent = pacienteAtual.consultorio;
+            } else {
+                document.getElementById('tvSenhaAtual').textContent = '---';
+                document.getElementById('tvNomeAtual').textContent = 'Aguardando chamada...';
+                document.getElementById('tvConsultorio').textContent = 'Sala ---';
+            }
+
+            // Próximos da fila
+            const nextContainer = document.getElementById('tvNext');
+            const proximos = pacientesFila.slice(0, 3);
+            
+            nextContainer.innerHTML = proximos.map((p, i) => `
+                <div class="tv-next-item">
+                    <div class="senha">${String(i + 1).padStart(2, '0')}</div>
+                    <div class="nome">${p.nome.split(' ')[0]}</div>
+                </div>
+            `).join('');
+
+            while (proximos.length < 3) {
+                nextContainer.innerHTML += `
+                    <div class="tv-next-item">
+                        <div class="senha">--</div>
+                        <div class="nome">Aguardando</div>
+                    </div>
+                `;
+            }
+        }
+
+        function saveTVConfig() {
+            configuracaoTV.unidadeNome = document.getElementById('tvUnidadeInput').value;
+            configuracaoTV.corFundo = document.getElementById('tvCorFundo').value;
+            
+            localStorage.setItem('sga_tv_config', JSON.stringify(configuracaoTV));
+            
+            document.querySelector('.tv-preview').style.background = configuracaoTV.corFundo;
+            alert('✅ Configurações salvas!');
+        }
+
+        function openTVDashboard() {
+            const tvWindow = window.open('', 'PainelTV', 'width=1920,height=1080,fullscreen=yes');
+            
+            tvWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Painel TV - SGA</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 40px;
+                            background: ${configuracaoTV.corFundo};
+                            font-family: 'Segoe UI', sans-serif;
+                            color: white;
+                            height: 100vh;
+                            overflow: hidden;
+                        }
+                        .header { text-align: center; margin-bottom: 40px; }
+                        .header h1 { font-size: 48px; margin-bottom: 10px; }
+                        .current {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            border-radius: 20px;
+                            padding: 60px;
+                            text-align: center;
+                            margin-bottom: 30px;
+                            animation: pulse 2s infinite;
+                        }
+                        @keyframes pulse {
+                            0%, 100% { transform: scale(1); }
+                            50% { transform: scale(1.02); }
+                        }
+                        .senha { font-size: 120px; font-weight: bold; margin-bottom: 20px; }
+                        .nome { font-size: 50px; margin-bottom: 30px; }
+                        .consultorio { 
+                            font-size: 40px; 
+                            background: rgba(255,255,255,0.2);
+                            padding: 20px 60px;
+                            border-radius: 50px;
+                            display: inline-block;
+                        }
+                        .next {
+                            display: grid;
+                            grid-template-columns: repeat(3, 1fr);
+                            gap: 20px;
+                        }
+                        .next-item {
+                            background: rgba(255,255,255,0.1);
+                            padding: 30px;
+                            border-radius: 15px;
+                            text-align: center;
+                        }
+                        .next-senha { font-size: 50px; color: #ffd700; font-weight: bold; }
+                        .next-nome { font-size: 24px; margin-top: 10px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>${configuracaoTV.unidadeNome}</h1>
+                        <p id="clock" style="font-size: 24px;"></p>
+                    </div>
+                    <div class="current">
+                        <div class="senha" id="tvSenha">SENHA --</div>
+                        <div class="nome" id="tvNome">Aguardando...</div>
+                        <div class="consultorio" id="tvConsultorio">Sala --</div>
+                    </div>
+                    <div class="next" id="tvNext"></div>
+                    <script>
+                        function updateClock() {
+                            const now = new Date();
+                            document.getElementById('clock').textContent = 
+                                now.toLocaleString('pt-BR', { 
+                                    weekday: 'long', 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                });
+                        }
+                        setInterval(updateClock, 1000);
+                        updateClock();
+                        
+                        // Em produção, buscar dados via WebSocket ou polling
+                        setInterval(() => location.reload(), 10000);
+                    <\/script>
+                </body>
+                </html>
+            `);
+        }
+
+        function startClock() {
+            setInterval(() => {
+                const now = new Date();
+                const timeElement = document.getElementById('tvDataHora');
+                if (timeElement) {
+                    timeElement.textContent = now.toLocaleString('pt-BR');
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
